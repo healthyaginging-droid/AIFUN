@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 偵探社｜這是 AI 嗎？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8EE;
+    --pink:#FF8FA8;
+    --pink-deep:#FF6B93;
+    --sky:#5EC4E8;
+    --sky-deep:#3AAAD1;
+    --yellow:#FFC94D;
+    --green:#66C08B;
+    --green-deep:#4CAA72;
+    --ink:#2E2A3B;
+    --ink-soft:#6E6885;
+    --card:#FFFFFF;
+    --shadow: 0 10px 0 rgba(46,42,59,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 15%, #FFEFD1 0%, transparent 45%),
+      radial-gradient(circle at 88% 20%, #D8F3FF 0%, transparent 40%),
+      radial-gradient(circle at 20% 90%, #FFE1EB 0%, transparent 45%),
+      var(--cream);
+    font-family:'Nunito', sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:24px 14px 60px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage{
+    width:100%;
+    max-width:520px;
+  }
+
+  /* header */
+  header{
+    text-align:center;
+    margin-bottom:18px;
+  }
+  .brand{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--card);
+    padding:8px 18px 8px 10px;
+    border-radius:999px;
+    box-shadow:var(--shadow);
+    border:3px solid var(--ink);
+  }
+  .brand .badge{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--yellow);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    border:3px solid var(--ink);
+  }
+  .brand span{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:16px;
+    letter-spacing:0.5px;
+  }
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-size:clamp(24px,6vw,32px);
+    margin:14px 0 4px;
+    font-weight:800;
+  }
+  .subtitle{
+    color:var(--ink-soft);
+    font-size:14px;
+    font-weight:600;
+  }
+
+  /* progress dots */
+  .progress{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin:18px 0 10px;
+    flex-wrap:wrap;
+  }
+  .dot{
+    width:11px;height:11px;border-radius:50%;
+    background:#EDE7F5;
+    border:2px solid var(--ink);
+    transition:transform .2s ease;
+  }
+  .dot.done-ai{background:var(--pink);}
+  .dot.done-not{background:var(--sky);}
+  .dot.current{transform:scale(1.35);}
+
+  .scorebar{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:6px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:14px;
+  }
+  .scorebar div{
+    background:var(--card);
+    border:3px solid var(--ink);
+    border-radius:14px;
+    padding:5px 12px;
+    box-shadow:0 4px 0 rgba(46,42,59,0.10);
+  }
+
+  /* mascot */
+  .mascot-row{
+    display:flex;
+    justify-content:center;
+    margin:14px 0 6px;
+  }
+  #mascot{
+    width:92px;height:92px;
+    transition:transform .35s cubic-bezier(.68,-0.4,.27,1.55);
+  }
+  .bubble{
+    max-width:340px;
+    margin:0 auto 4px;
+    background:var(--card);
+    border:3px solid var(--ink);
+    border-radius:18px;
+    padding:10px 16px;
+    font-weight:700;
+    font-size:14px;
+    text-align:center;
+    position:relative;
+    min-height:20px;
+    box-shadow:var(--shadow);
+  }
+
+  /* card */
+  .card-wrap{
+    perspective:1400px;
+    margin:18px auto 6px;
+    width:100%;
+    max-width:340px;
+    height:230px;
+  }
+  .card{
+    width:100%;height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .6s cubic-bezier(.4,.2,.2,1);
+  }
+  .card.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;
+    border-radius:24px;
+    border:4px solid var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    text-align:center;
+  }
+  .face.front{
+    background:var(--card);
+    box-shadow:0 12px 0 rgba(46,42,59,0.12);
+  }
+  .face.front .emoji{
+    font-size:64px;
+    margin-bottom:10px;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,0.05));
+  }
+  .face.front .name{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:20px;
+  }
+  .face.back{
+    transform:rotateY(180deg);
+    color:#fff;
+    justify-content:flex-start;
+    gap:6px;
+    overflow-y:auto;
+  }
+  .face.back.is-ai{background:var(--pink-deep);}
+  .face.back.is-not{background:var(--sky-deep);}
+  .verdict-tag{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:22px;
+    margin-top:6px;
+  }
+  .why{
+    font-size:13.5px;
+    font-weight:600;
+    line-height:1.5;
+    padding:0 4px;
+  }
+  .result-flag{
+    position:absolute;
+    top:10px; right:10px;
+    font-size:26px;
+  }
+
+  /* choice buttons */
+  .choices{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    margin-top:24px;
+  }
+  .choice-btn{
+    flex:1;
+    max-width:150px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    padding:14px 10px;
+    border-radius:18px;
+    border:4px solid var(--ink);
+    cursor:pointer;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    box-shadow:0 6px 0 rgba(46,42,59,0.18);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .choice-btn:active{
+    transform:translateY(4px);
+    box-shadow:0 2px 0 rgba(46,42,59,0.18);
+  }
+  .choice-btn.ai{background:var(--pink);}
+  .choice-btn.not{background:var(--sky);}
+  .choice-btn:disabled{opacity:.45;cursor:default;}
+  .choice-btn .icon{font-size:24px;}
+
+  .next-row{
+    display:flex;
+    justify-content:center;
+    margin-top:18px;
+    min-height:48px;
+  }
+  .next-btn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:15px;
+    background:var(--yellow);
+    border:4px solid var(--ink);
+    border-radius:16px;
+    padding:12px 28px;
+    cursor:pointer;
+    box-shadow:0 6px 0 rgba(46,42,59,0.18);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .next-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(46,42,59,0.18);}
+
+  /* end screen */
+  .end-screen{
+    text-align:center;
+    background:var(--card);
+    border:4px solid var(--ink);
+    border-radius:26px;
+    padding:32px 24px;
+    box-shadow:var(--shadow);
+    margin-top:10px;
+  }
+  .end-screen .big-emoji{font-size:64px;margin-bottom:6px;}
+  .end-screen h2{
+    font-family:'Baloo 2', sans-serif;
+    font-size:24px;
+    margin:6px 0;
+  }
+  .end-screen p{
+    color:var(--ink-soft);
+    font-weight:600;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .end-stats{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    margin:18px 0;
+  }
+  .end-stats .stat{
+    background:var(--cream);
+    border:3px solid var(--ink);
+    border-radius:14px;
+    padding:10px 16px;
+  }
+  .end-stats .stat .num{
+    font-family:'Baloo 2', sans-serif;
+    font-size:22px;
+    font-weight:800;
+  }
+  .end-stats .stat .lbl{font-size:12px;font-weight:700;color:var(--ink-soft);}
+
+  .hidden{display:none !important;}
+
+  footer{
+    text-align:center;
+    margin-top:26px;
+    font-size:12px;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header>
+    <div class="brand">
+      <div class="badge">🕵️</div>
+      <span>AI 偵探社</span>
+    </div>
+    <h1>這是 AI 嗎？</h1>
+    <div class="subtitle">看看生活中的科技，猜猜它是不是 AI！</div>
+  </header>
+
+  <div id="game-screen">
+    <div class="scorebar">
+      <div>⭐ 答對 <span id="score">0</span></div>
+      <div>📍 第 <span id="cur-index">1</span> / <span id="total">10</span> 題</div>
+    </div>
+
+    <div class="progress" id="progress"></div>
+
+    <div class="mascot-row">
+      <svg id="mascot" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="90" rx="26" ry="6" fill="#00000012"/>
+        <rect x="30" y="34" width="40" height="34" rx="12" fill="#FFC94D" stroke="#2E2A3B" stroke-width="4"/>
+        <circle cx="50" cy="20" r="18" fill="#FFFFFF" stroke="#2E2A3B" stroke-width="4"/>
+        <circle cx="43" cy="19" r="3.4" fill="#2E2A3B" id="eyeL"/>
+        <circle cx="57" cy="19" r="3.4" fill="#2E2A3B" id="eyeR"/>
+        <path d="M43 27 Q50 32 57 27" stroke="#2E2A3B" stroke-width="3" fill="none" stroke-linecap="round" id="mouth"/>
+        <rect x="47" y="2" width="6" height="10" rx="3" fill="#2E2A3B"/>
+        <circle cx="50" cy="3" r="4" fill="#FF6B93" stroke="#2E2A3B" stroke-width="2.5"/>
+        <rect x="16" y="42" width="14" height="9" rx="4" fill="#5EC4E8" stroke="#2E2A3B" stroke-width="3.5"/>
+        <rect x="70" y="42" width="14" height="9" rx="4" fill="#5EC4E8" stroke="#2E2A3B" stroke-width="3.5"/>
+      </svg>
+    </div>
+    <div class="bubble" id="bubble">仔細看看這個東西，它有沒有「自己學習」的能力呢？</div>
+
+    <div class="card-wrap">
+      <div class="card" id="card">
+        <div class="face front">
+          <div class="emoji" id="card-emoji">🧮</div>
+          <div class="name" id="card-name">計算機</div>
+        </div>
+        <div class="face back" id="card-back">
+          <div class="result-flag" id="result-flag"></div>
+          <div class="verdict-tag" id="verdict-tag"></div>
+          <div class="why" id="card-why"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="choices" id="choices">
+      <button class="choice-btn ai" id="btn-ai">
+        <span class="icon">🤖</span>
+        這是 AI
+      </button>
+      <button class="choice-btn not" id="btn-not">
+        <span class="icon">🙅</span>
+        不是 AI
+      </button>
+    </div>
+
+    <div class="next-row">
+      <button class="next-btn hidden" id="btn-next">下一題 →</button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="end-screen hidden">
+    <div class="big-emoji" id="end-emoji">🏆</div>
+    <h2 id="end-title">你是 AI 小偵探！</h2>
+    <p id="end-desc">答對越多題，代表你越懂得分辨身邊的科技喔！</p>
+    <div class="end-stats">
+      <div class="stat"><div class="num" id="end-score">0/10</div><div class="lbl">答對題數</div></div>
+    </div>
+    <button class="next-btn" id="btn-restart">🔁 再玩一次</button>
+  </div>
+
+  <footer>小提醒：AI 會從「資料」中學習規律；一般科技只會照著固定的設定運作 🌟</footer>
+</div>
+
+<script>
+const ITEMS = [
+  {emoji:"🧮", name:"計算機", isAI:false, why:"計算機只會照著固定的數學公式計算，答案永遠一樣，不會從你按過的題目中「學習」變得更聰明。"},
+  {emoji:"🧺", name:"洗衣機", isAI:false, why:"洗衣機是照著你設定好的程式（水量、時間）運作，它不會自己觀察衣服髒不髒，然後調整判斷方式。"},
+  {emoji:"💬", name:"ChatGPT", isAI:true, why:"ChatGPT 讀過非常大量的文字資料，學會了語言中的規律，所以能理解你的問題，並自己組織出回答，這就是 AI 的學習能力。"},
+  {emoji:"🚗", name:"自動駕駛車", isAI:true, why:"自動駕駛車會用感測器蒐集路況資料，並透過學習過的經驗，自己判斷什麼時候該轉彎、煞車，這是 AI 在做決策。"},
+  {emoji:"📺", name:"影片推薦", isAI:true, why:"推薦系統會分析你看過的影片，找出你可能喜歡的規律，然後推薦更多類似內容，這是 AI 在「認識你」。"},
+  {emoji:"🌀", name:"電風扇", isAI:false, why:"電風扇只有開關和轉速按鈕，你按什麼它就做什麼，完全不會學習或做出自己的判斷。"},
+  {emoji:"🎙️", name:"語音助理", isAI:true, why:"語音助理要先「聽懂」你說的話（辨識語音），再理解你想做什麼，這兩個步驟都需要 AI 學習大量的語音和語言資料。"},
+  {emoji:"📖", name:"電子字典查詢", isAI:false, why:"電子字典只是幫你到固定的資料庫裡找出對應的解釋，就像翻書一樣，它沒有學習或判斷的能力。"},
+  {emoji:"🙂", name:"手機人臉解鎖", isAI:true, why:"手機需要學習並記住你臉部的特徵，之後每次都能辨認「這是不是同一張臉」，這種辨識能力來自 AI 的學習。"},
+  {emoji:"🌡️", name:"溫度計", isAI:false, why:"溫度計只是感應溫度並顯示數字，它不會分析資料、找規律，也不會做出任何判斷。"},
+];
+
+let order = [];
+let curIdx = 0;
+let score = 0;
+let answered = false;
+
+const $ = (id)=>document.getElementById(id);
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function buildProgress(){
+  const el = $('progress');
+  el.innerHTML = '';
+  order.forEach((_, i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.id = 'dot-'+i;
+    el.appendChild(d);
+  });
+}
+
+function updateProgressDots(){
+  order.forEach((_, i)=>{
+    const d = $('dot-'+i);
+    d.classList.toggle('current', i===curIdx);
+  });
+}
+
+function setMascot(state){
+  const eyeL = $('eyeL'), eyeR = $('eyeR'), mouth = $('mouth'), mascot = $('mascot');
+  if(state==='happy'){
+    mouth.setAttribute('d','M43 26 Q50 34 57 26');
+    mascot.style.transform = 'rotate(-6deg) scale(1.06)';
+  } else if(state==='oops'){
+    mouth.setAttribute('d','M43 30 Q50 24 57 30');
+    mascot.style.transform = 'rotate(6deg) scale(0.96)';
+  } else {
+    mouth.setAttribute('d','M43 27 Q50 32 57 27');
+    mascot.style.transform = 'rotate(0deg) scale(1)';
+  }
+}
+
+function loadQuestion(){
+  answered = false;
+  const item = order[curIdx];
+  $('card').classList.remove('flipped');
+  $('card-emoji').textContent = item.emoji;
+  $('card-name').textContent = item.name;
+  $('cur-index').textContent = curIdx+1;
+  $('total').textContent = order.length;
+  $('score').textContent = score;
+  $('btn-ai').disabled = false;
+  $('btn-not').disabled = false;
+  $('btn-next').classList.add('hidden');
+  $('bubble').textContent = '仔細想想：它會不會「自己從資料中學習」呢？';
+  setMascot('neutral');
+  updateProgressDots();
+}
+
+function answer(choseAI){
+  if(answered) return;
+  answered = true;
+  const item = order[curIdx];
+  const correct = (choseAI === item.isAI);
+  if(correct) score++;
+
+  const back = $('card-back');
+  back.classList.remove('is-ai','is-not');
+  back.classList.add(item.isAI ? 'is-ai' : 'is-not');
+  $('verdict-tag').textContent = item.isAI ? '🤖 這是 AI！' : '🙅 這不是 AI';
+  $('card-why').textContent = item.why;
+  $('result-flag').textContent = correct ? '✅' : '❌';
+
+  $('card').classList.add('flipped');
+  $('btn-ai').disabled = true;
+  $('btn-not').disabled = true;
+  $('score').textContent = score;
+
+  const dot = $('dot-'+curIdx);
+  dot.classList.add(item.isAI ? 'done-ai' : 'done-not');
+
+  if(correct){
+    setMascot('happy');
+    $('bubble').textContent = '答對了！你猜得沒錯 🎉';
+  } else {
+    setMascot('oops');
+    $('bubble').textContent = '差一點點！看看右邊卡片的解釋吧～';
+  }
+
+  $('btn-next').classList.remove('hidden');
+}
+
+function nextQuestion(){
+  curIdx++;
+  if(curIdx >= order.length){
+    showEnd();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showEnd(){
+  $('game-screen').classList.add('hidden');
+  $('end-screen').classList.remove('hidden');
+  $('end-score').textContent = score + '/' + order.length;
+  const ratio = score / order.length;
+  let title, desc, emoji;
+  if(ratio === 1){
+    emoji='🏆'; title='滿分！AI 大偵探！';
+    desc='太厲害了！你完全分得出來 AI 和一般科技的差別。';
+  } else if(ratio >= 0.7){
+    emoji='🌟'; title='你是 AI 小偵探！';
+    desc='答對很多題喔！你已經抓到分辨 AI 的訣竅了。';
+  } else if(ratio >= 0.4){
+    emoji='🔍'; title='偵探見習生';
+    desc='已經懂一些了！記得：AI 會「學習」，一般科技只會「照做」。';
+  } else {
+    emoji='🌱'; title='偵探新手上路';
+    desc='沒關係，再玩一次，仔細看看每張卡片的解釋，會越來越熟悉喔！';
+  }
+  $('end-emoji').textContent = emoji;
+  $('end-title').textContent = title;
+  $('end-desc').textContent = desc;
+}
+
+function restart(){
+  order = shuffle(ITEMS);
+  curIdx = 0;
+  score = 0;
+  $('end-screen').classList.add('hidden');
+  $('game-screen').classList.remove('hidden');
+  buildProgress();
+  loadQuestion();
+}
+
+$('btn-ai').addEventListener('click', ()=>answer(true));
+$('btn-not').addEventListener('click', ()=>answer(false));
+$('btn-next').addEventListener('click', nextQuestion);
+$('btn-restart').addEventListener('click', restart);
+
+restart();
+</script>
+</body>
+</html>
